@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mini book cover maker</title>
+<meta name="claude:search" content="A tool for making printable covers for tiny books. Paint each section a solid color, add title and author text with fonts and auto-fit sizing, or drop in back, spine and front images, then save a print-ready PDF at exact size. Similar to a mini book or dollhouse book cover template.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Creepster&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Fredoka:wght@400;700&family=Lobster&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#e7e9ee; --surface:#ffffff; --panel:#f7f8fa; --ink:#1c1e23; --muted:#5f6571; --line:#d4d7de;
@@ -99,13 +100,15 @@ main{padding:24px;overflow:auto}
 .cover{position:relative;display:flex;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .slot{position:relative;height:100%;background-color:var(--empty);background-repeat:no-repeat;overflow:hidden;
   display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none;flex:none}
-.slot:not(.filled){background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(127,127,127,.07) 7px 14px)}
+.slot:not(.filled):not(.painted){background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(127,127,127,.07) 7px 14px)}
 .slot+.slot::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px dashed var(--guide);opacity:.75;pointer-events:none}
 .slot::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 var(--accent);transition:box-shadow .1s}
 .slot:hover::after{box-shadow:inset 0 0 0 1px var(--accent)}
 .slot.sel::after{box-shadow:inset 0 0 0 2px var(--accent)}
 .slot:focus-visible::after{box-shadow:inset 0 0 0 3px var(--accent)}
 .slot.sel.filled{cursor:move;touch-action:none}
+.slot.has-text{touch-action:none}
+.slot canvas.tx{position:absolute;left:0;top:0;pointer-events:none}
 .slot.over{background-color:var(--accent-soft)}
 .slot.over::after{box-shadow:inset 0 0 0 2px var(--accent)}
 .ph{font-size:12px;color:var(--paper-ink);font-weight:600;pointer-events:none;user-select:none}
@@ -127,6 +130,8 @@ main{padding:24px;overflow:auto}
 /* free-transform box */
 .xf{position:absolute;z-index:3;pointer-events:none;outline:1px solid var(--accent)}
 .xf .ghost{position:absolute;inset:0;background-size:100% 100%;opacity:.28}
+.xf.txt{outline:1.5px dashed var(--accent)}
+.xf.txt .ghost{display:none}
 .xf .h{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid var(--accent);
   border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .xf .h-n,.xf .h-s{width:18px;height:7px;margin:-3.5px 0 0 -9px;border-radius:4px}
@@ -162,6 +167,23 @@ main{padding:24px;overflow:auto}
 .pickrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}
 .sw{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);flex:none}
 .srcinfo{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+.osec{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+.osec:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.osec > h3{font-size:14px;margin:10px 0 8px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:8px}
+.swatches button{aspect-ratio:1;border-radius:6px;border:1px solid rgba(0,0,0,.18);padding:0;min-width:0}
+.swatches button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.tlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tlist button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oTVal{width:100%;min-height:52px;resize:vertical;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:inherit;font-size:14px;color:var(--ink)}
+.trow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;flex-wrap:wrap}
+.trow > label:first-child{width:54px;flex:none;color:var(--muted);font-size:13px}
+.trow select,.trow input[type=number]{padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:14px}
+.trow select{flex:1;min-width:0}
+.trow input[type=number]{width:64px}
+.trow input[type=color]{width:36px;height:28px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+.trow .seg{flex:1}
+.trow .check{margin:0}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;
@@ -246,7 +268,7 @@ main{padding:24px;overflow:auto}
     <div class="page" id="page">
       <div class="page-head">
         <h1>Mini book covers</h1>
-        <p>Click a section and paste (Ctrl+V), or drop images on it. Files with “front”, “back” or “spine” in the name go to the right spot on their own.</p>
+        <p>Click a section to paint it, add text, or paste (Ctrl+V) or drop an image on it. Image files with “front”, “back” or “spine” in the name go to the right spot on their own.</p>
       </div>
       <div class="grid" id="grid"></div>
     </div>
@@ -255,6 +277,40 @@ main{padding:24px;overflow:auto}
 
 <div class="opts" id="opts" hidden>
   <div class="opts-head"><strong id="oTitle"></strong><button id="oClose" aria-label="Close options">×</button></div>
+  <section class="osec" id="oPaintSec">
+    <h3>Paint</h3>
+    <div class="swatches" id="oSwatches" role="group" aria-label="Paint colors"></div>
+    <div class="bgrow"><input type="color" id="oPaintColor" aria-label="Paint color"><span id="oPaintNote"></span></div>
+    <div class="bgbtns">
+      <button class="mini" id="oPaintAll">Paint whole book</button>
+      <button class="mini" id="oPaintScreen" hidden>Pick from screen</button>
+      <button class="mini" id="oPaintNone">No paint</button>
+    </div>
+  </section>
+  <section class="osec" id="oTextSec">
+    <h3>Text</h3>
+    <div class="tlist" id="oTList"></div>
+    <button class="mini" id="oAddText">+ Add text</button>
+    <div id="oTEdit" hidden>
+      <textarea id="oTVal" aria-label="Text" rows="2" style="margin-top:10px"></textarea>
+      <div class="trow"><label for="oTFont">Font</label><select id="oTFont"></select></div>
+      <div class="trow"><label for="oTSize">Size</label>
+        <label class="check"><input type="checkbox" id="oTAuto"> Auto fit</label>
+        <input type="number" id="oTSize" min="1" max="200" step="0.5" aria-label="Font size in points"><span class="note" style="margin:0">pt</span></div>
+      <div class="trow"><label for="oTColor">Color</label><input type="color" id="oTColor">
+        <button class="mini" id="oTBold" aria-pressed="false" style="font-weight:700">B</button>
+        <button class="mini" id="oTItalic" aria-pressed="false" style="font-style:italic">I</button>
+        <label class="check"><input type="checkbox" id="oTOutline"> Outline</label><input type="color" id="oTOColor" aria-label="Outline color"></div>
+      <div class="trow"><label>Align</label><div class="seg" id="oTAlign" role="group" aria-label="Align">
+        <button data-v="left">Left</button><button data-v="center">Center</button><button data-v="right">Right</button></div></div>
+      <div class="trow"><label>Direction</label><div class="seg" id="oTDir" role="group" aria-label="Text direction">
+        <button data-v="0">Across</button><button data-v="90">Down</button><button data-v="-90">Up</button></div></div>
+      <div class="bgbtns" id="oTCopy"></div>
+      <div class="bgbtns"><button class="mini" id="oTCenter">Center in section</button><button class="mini" id="oTDel">Delete text</button></div>
+    </div>
+  </section>
+  <section class="osec" id="oImgSec">
+  <h3>Image</h3>
   <div class="seg" id="oFit" role="group" aria-label="Fit">
     <button data-v="stretch">Stretch</button><button data-v="fill">Fill</button><button data-v="fit">Fit</button><button data-v="custom">Custom</button>
   </div>
@@ -283,7 +339,8 @@ main{padding:24px;overflow:auto}
     </div>
   </div>
   <div class="srcinfo" id="oInfo"></div>
-  <p style="margin:12px 0 0"><button class="linkbtn" id="oReset">Reset this section</button></p>
+  <p style="margin:12px 0 0"><button class="linkbtn" id="oReset">Reset image settings</button></p>
+  </section>
 </div>
 
 <input type="file" id="picker" accept="image/*" multiple hidden>
@@ -334,7 +391,7 @@ function renderProfiles(){
 }
 
 let books = [], nextId = 1, sel = null, pickTarget = null;
-function newBook(outline){ const b = {id: nextId++, back:null, spine:null, front:null, outline: !!outline, copies: 1}; books.push(b); return b; }
+function newBook(outline){ const b = {id: nextId++, back:null, spine:null, front:null, outline: !!outline, copies: 1, paint: {back:null, spine:null, front:null}, texts: []}; books.push(b); return b; }
 for (let i = 0; i < 4; i++) newBook();
 
 /* ---------- toast ---------- */
@@ -345,13 +402,15 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add(
 // Image data is shared between snapshots and never released, so undo can always bring a removed image back.
 let undoStack = [], redoStack = [], editing = false;
 const cl = s => s ? {...s, free: s.free ? {...s.free} : null} : null;
-const snap = () => books.map(b => ({...b, back:cl(b.back), spine:cl(b.spine), front:cl(b.front)}));
+const cb = b => ({...b, back:cl(b.back), spine:cl(b.spine), front:cl(b.front), paint:{...b.paint}, texts:b.texts.map(t => ({...t}))});
+const snap = () => books.map(cb);
 function pushHistory(){ undoStack.push(snap()); if (undoStack.length > 150) undoStack.shift(); redoStack = []; updateUndoUI(); }
 function beginEdit(){ if (!editing){ pushHistory(); editing = true; } }
 function endEdit(){ editing = false; }
 function restore(st){
-  books = st.map(b => ({...b, back:cl(b.back), spine:cl(b.spine), front:cl(b.front)}));
+  books = st.map(cb);
   if (sel && !books.some(b => b.id === sel.id)) sel = null;
+  if (sel && sel.tid && !selText()) sel = {id: sel.id, role: sel.role};
   render();
 }
 function undo(){ if (!undoStack.length) return; endEdit(); redoStack.push(snap()); restore(undoStack.pop()); updateUndoUI(); }
@@ -456,7 +515,7 @@ function toCustom(role, s){
 const posFromFree = (x, w) => Math.abs(1 - w) < 1e-6 ? 50 : x / (1 - w) * 100;
 function customZoom(role, s){ const fr = s.free || fillFree(role, s), ff = fillFree(role, s); return Math.sqrt((fr.w/ff.w) * (fr.h/ff.h)); }
 const usesBg = f => f === 'fit' || f === 'custom';
-const bgOf = s => s.bg || s.autoBg || '#ffffff';
+const bgOf = (s, paint) => s.bg || paint || s.autoBg || '#ffffff';
 
 /* ---------- routing ---------- */
 function roleOf(n){ n = (n || '').toLowerCase(); if (/spine/.test(n)) return 'spine'; if (/back|rear/.test(n)) return 'back'; if (/front|cover/.test(n)) return 'front'; return null; }
@@ -507,6 +566,152 @@ function selectAfterFill(){
   sel = next ? {id: b.id, role: next} : {...lastPlaced};
 }
 
+/* ---------- paint and text ---------- */
+const SWATCHES = ['#b3202a','#7a1f2b','#d9772b','#e8c547','#2f7d3b','#1f5f5b','#1e3a6e','#3f6fb5',
+                  '#5b3a8a','#d96f9a','#6b4a2f','#e9dcc0','#ffffff','#8a8f98','#4a4d55','#1d1d1f'];
+const FONTS = [['Playfair Display','Classic serif'],['Merriweather','Book serif'],['Cinzel','Old-style capitals'],
+  ['Bebas Neue','Tall and bold'],['Figtree','Clean sans'],['Fredoka','Round and friendly'],['Lobster','Script'],
+  ['Special Elite','Typewriter'],['Creepster','Spooky'],['Georgia','Georgia (built in)'],['Arial','Arial (built in)']];
+const REF = 600;          // text is laid out at 600 px per inch, then scaled, so screen and print wrap the same way
+const LH = 1.15;          // line height
+let nextTid = 1, fontsVer = 0, lastFont = 'Playfair Display';
+const mctx = document.createElement('canvas').getContext('2d');
+const fontSpec = (t, size) => `${t.italic ? 'italic ' : ''}${t.bold ? 700 : 400} ${size}px "${t.font}", Georgia, serif`;
+const ensureFont = t => document.fonts ? document.fonts.load(fontSpec(t, 40), t.text || 'A').catch(() => {}) : Promise.resolve();
+if (document.fonts){
+  document.fonts.addEventListener('loadingdone', () => { fontsVer++; redrawAllText(); });
+  Promise.all(FONTS.map(([f]) => document.fonts.load(`700 20px "${f}"`).catch(() => {}))).then(() => { fontsVer++; redrawAllText(); });
+}
+function luminance(hex){
+  const n = parseInt((hex || '#ffffff').slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .04 ? v/12.92 : ((v + .055)/1.055) ** 2.4; });
+  return .2126*c[0] + .7152*c[1] + .0722*c[2];
+}
+const inkFor = bg => luminance(bg) > .4 ? '#1d1d1f' : '#ffffff';
+
+function wrapLines(t, size, maxW){
+  mctx.font = fontSpec(t, size);
+  const out = [];
+  for (const para of t.text.split('\n')){
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length){ out.push(''); continue; }
+    let line = words[0];
+    for (let i = 1; i < words.length; i++){
+      const test = line + ' ' + words[i];
+      if (mctx.measureText(test).width <= maxW) line = test; else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+const widest = (t, size, lines) => { mctx.font = fontSpec(t, size); return Math.max(0, ...lines.map(l => mctx.measureText(l).width)); };
+const layoutCache = new Map();
+// Lay a text box out: returns font size and lines, in REF units (600 per inch).
+function layoutText(t){
+  const W = S[t.role] * REF, H = S.height * REF;
+  const bw = t.w * W, bh = t.h * H, rot = t.dir !== 0, lw = rot ? bh : bw, lh = rot ? bw : bh;
+  const key = [t.text, t.font, t.bold, t.italic, t.auto, t.pt, lw.toFixed(1), lh.toFixed(1), fontsVer].join('|');
+  let L = layoutCache.get(key);
+  if (L) return L;
+  let size;
+  if (t.auto){
+    let lo = 1, hi = Math.max(2, lh);
+    for (let i = 0; i < 20; i++){
+      const mid = (lo + hi) / 2, lines = wrapLines(t, mid, lw);
+      if (widest(t, mid, lines) <= lw && lines.length * mid * LH <= lh) lo = mid; else hi = mid;
+    }
+    size = lo;
+  } else size = t.pt / 72 * REF;
+  L = {size, lines: wrapLines(t, size, lw), lw, lh};
+  if (layoutCache.size > 500) layoutCache.clear();
+  layoutCache.set(key, L);
+  return L;
+}
+// Draw one section's text boxes. ox = left edge of the section, ppi = pixels per inch.
+function drawTexts(ctx, b, role, ox, ppi){
+  const list = b.texts.filter(t => t.role === role && t.text.trim());
+  if (!list.length) return;
+  const k = ppi / REF, W = S[role] * REF, H = S.height * REF;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, 0, S[role] * ppi, S.height * ppi); ctx.clip();
+  ctx.translate(ox, 0); ctx.scale(k, k);
+  for (const t of list){
+    const L = layoutText(t);
+    ctx.save();
+    ctx.translate((t.x + t.w/2) * W, (t.y + t.h/2) * H);
+    ctx.rotate(t.dir * Math.PI / 180);
+    ctx.font = fontSpec(t, L.size);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = t.align;
+    const ax = t.align === 'left' ? -L.lw/2 : t.align === 'right' ? L.lw/2 : 0;
+    const y0 = -(L.lines.length * L.size * LH)/2 + L.size * LH/2;
+    if (t.outline){ ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(L.size * .14, 1/k); ctx.strokeStyle = t.ocolor; }
+    L.lines.forEach((line, i) => {
+      if (t.outline) ctx.strokeText(line, ax, y0 + i * L.size * LH);
+      ctx.fillStyle = t.color; ctx.fillText(line, ax, y0 + i * L.size * LH);
+    });
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawSlotText(el, b, role){
+  let c = el.querySelector('canvas.tx');
+  const has = b.texts.some(t => t.role === role);
+  el.classList.toggle('has-text', has);
+  if (!has){ if (c) c.remove(); return; }
+  if (!c){ c = document.createElement('canvas'); c.className = 'tx'; el.append(c); }
+  const dpr = window.devicePixelRatio || 1, w = slotWidth(role), h = S.height * S.zoom;
+  c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr));
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  drawTexts(x, b, role, 0, S.zoom * dpr);
+}
+function redrawAllText(){
+  layoutCache.clear();
+  grid.querySelectorAll('.book[data-id]').forEach(be => {
+    const b = books.find(x => x.id === +be.dataset.id); if (!b) return;
+    be.querySelectorAll('.slot').forEach(el => drawSlotText(el, b, el.dataset.role));
+  });
+  updateOverlay();
+}
+// Topmost text box under a point given as fractions of the section.
+function hitText(b, role, fx, fy){
+  const pad = 0.03;
+  for (let i = b.texts.length - 1; i >= 0; i--){
+    const t = b.texts[i];
+    if (t.role === role && fx >= t.x - pad && fx <= t.x + t.w + pad && fy >= t.y - pad && fy <= t.y + t.h + pad) return t;
+  }
+  return null;
+}
+function slotFrac(el, e){ const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+function selText(){ const b = selBook(); return b && sel.tid ? b.texts.find(t => t.id === sel.tid) : null; }
+// A new text box with sensible starting place, size and colors for its section.
+function defaultText(b, role){
+  const n = b.texts.filter(t => t.role === role).length, paint = b.paint[role], img = b[role];
+  const color = paint ? inkFor(paint) : img ? '#ffffff' : '#1d1d1f';
+  const t = {id: 't' + nextTid++, role, text: 'Title', font: lastFont, bold: true, italic: false, color,
+             auto: true, pt: 10, align: 'center', dir: 0, outline: !paint && !!img, ocolor: color === '#ffffff' ? '#1d1d1f' : '#ffffff',
+             x: .08, y: .1, w: .84, h: .36};
+  const title = b.texts.find(x => x.role === 'front');
+  if (role === 'front'){
+    if (n === 1) Object.assign(t, {text: 'Author', bold: false, x: .14, y: .74, w: .72, h: .14});
+    else if (n > 1) Object.assign(t, {text: 'Text', bold: false, x: .15, y: .44, w: .7, h: .14});
+  } else if (role === 'spine'){
+    Object.assign(t, {text: title ? title.text : 'Title', dir: 90, x: .08, y: .06, w: .84, h: .88});
+    if (n >= 1) Object.assign(t, {text: 'Author', bold: false, y: .7, h: .24});
+  } else {
+    if (n === 0) Object.assign(t, {text: 'About this book', x: .1, y: .08, w: .8, h: .12});
+    else Object.assign(t, {text: 'Your text here', bold: false, x: .1, y: .26, w: .8, h: .5});
+  }
+  return t;
+}
+function addText(b, role, from){
+  const t = defaultText(b, role);
+  if (from) Object.assign(t, {text: from.text, font: from.font, bold: from.bold, italic: from.italic, color: from.color, outline: from.outline, ocolor: from.ocolor});
+  b.texts.push(t);
+  ensureFont(t).then(() => { layoutCache.clear(); refreshSelectedSlot(); });
+  return t;
+}
+
 /* ---------- render ---------- */
 function slotWidth(role){ return S[role] * S.zoom; }
 function styleSlot(el, role, s){
@@ -514,7 +719,18 @@ function styleSlot(el, role, s){
   el.style.backgroundImage = `url("${s.srcUrl}")`;
   el.style.backgroundSize = `${r.w}px ${r.h}px`;
   el.style.backgroundPosition = `${r.x}px ${r.y}px`;
-  el.style.backgroundColor = usesBg(r.f) ? bgOf(s) : '#ffffff';
+  el.style.backgroundColor = usesBg(r.f) ? bgOf(s, el._paint) : (el._paint || '#ffffff');
+}
+function styleSection(el, b, role){
+  const s = b[role], paint = b.paint[role];
+  el._paint = paint;
+  el.classList.toggle('filled', !!s);
+  el.classList.toggle('painted', !!paint);
+  if (s) styleSlot(el, role, s);
+  else { el.style.backgroundImage = ''; el.style.backgroundColor = paint || ''; }
+  const ph = el.querySelector('.ph');
+  if (ph) ph.hidden = !!(paint || b.texts.some(t => t.role === role));
+  drawSlotText(el, b, role);
 }
 function render(){
   const z = S.zoom, hadFocus = grid.contains(document.activeElement);
@@ -528,8 +744,9 @@ function render(){
       s.className = 'slot ' + r; s.dataset.role = r; s.tabIndex = 0; s.setAttribute('role', 'button');
       s.style.width = slotWidth(r) + 'px';
       const d = b[r];
-      if (d){ s.classList.add('filled'); styleSlot(s, r, d); s.title = d.name; }
+      if (d) s.title = d.name;
       else { const ph = document.createElement('span'); ph.className = 'ph'; ph.textContent = NAMES[r]; s.append(ph); }
+      styleSection(s, b, r);
       s.setAttribute('aria-label', `Book ${i+1}, ${NAMES[r].toLowerCase()}${d ? '' : ', empty'}`);
       if (sel && sel.id === b.id && sel.role === r) s.classList.add('sel');
       cover.append(s);
@@ -551,14 +768,14 @@ function selBook(){ return sel && books.find(x => x.id === sel.id); }
 function selSlot(){ const b = selBook(); return b && b[sel.role]; }
 function refreshSelectedSlot(){
   const b = selBook(); if (!b) return;
-  const el = grid.querySelector(`.book[data-id="${b.id}"] .slot.${sel.role}`), s = b[sel.role];
-  if (el && s) styleSlot(el, sel.role, s);
+  const el = grid.querySelector(`.book[data-id="${b.id}"] .slot.${sel.role}`);
+  if (el) styleSection(el, b, sel.role);
   updateOverlay();
 }
 // The outline and handles around the selected image, including the parts hanging outside the section.
 function updateOverlay(){
-  const b = selBook(), s = b && b[sel.role];
-  const cover = s && grid.querySelector(`.book[data-id="${b.id}"] .cover`);
+  const b = selBook(), t = b && selText(), s = b && !t && b[sel.role];
+  const cover = (t || s) && grid.querySelector(`.book[data-id="${b.id}"] .cover`);
   grid.querySelectorAll('.xf').forEach(x => { if (x.parentNode !== cover) x.remove(); });
   if (!cover) return;
   let o = cover.querySelector('.xf');
@@ -567,8 +784,14 @@ function updateOverlay(){
     o.innerHTML = '<div class="ghost"></div>' + ['nw','n','ne','e','se','s','sw','w'].map(d => `<span class="h h-${d}" data-h="${d}"></span>`).join('');
     cover.append(o);
   }
-  const z = S.zoom, dw = S[sel.role]*z, dh = S.height*z, r = rectFor(sel.role, s, dw, dh);
+  const z = S.zoom, dw = S[sel.role]*z, dh = S.height*z;
   const off = ROLES.slice(0, ROLES.indexOf(sel.role)).reduce((a, k) => a + S[k]*z, 0);
+  o.classList.toggle('txt', !!t);
+  if (t){
+    Object.assign(o.style, {left:(off + t.x*dw) + 'px', top:t.y*dh + 'px', width:t.w*dw + 'px', height:t.h*dh + 'px'});
+    return;
+  }
+  const r = rectFor(sel.role, s, dw, dh);
   Object.assign(o.style, {left:(off + r.x) + 'px', top:r.y + 'px', width:r.w + 'px', height:r.h + 'px'});
   o.firstChild.style.backgroundImage = `url("${s.srcUrl}")`;
 }
@@ -576,11 +799,15 @@ function renderCtx(){
   const c = $('ctx');
   if (!sel){ c.innerHTML = `<div class="hint">Click a section, then paste or drop an image</div>`; return; }
   const b = selBook(); if (!b){ sel = null; return renderCtx(); }
-  const filled = !!b[sel.role], n = books.indexOf(b) + 1;
-  c.innerHTML = `<div class="pill"><span class="lbl">${NAMES[sel.role]}, book ${n}</span><span class="sep"></span>
-    <button data-c="choose">${filled ? 'Replace' : 'Choose image'}</button>
+  const filled = !!b[sel.role], n = books.indexOf(b) + 1, t = selText();
+  c.innerHTML = t ? `<div class="pill"><span class="lbl">Text on ${NAMES[sel.role].toLowerCase()}, book ${n}</span><span class="sep"></span>
+    <button data-c="addtext">Add text</button><button data-c="deltext">Delete text</button>
+    <span class="sep"></span><button data-c="done">Done</button></div>`
+  : `<div class="pill"><span class="lbl">${NAMES[sel.role]}, book ${n}</span><span class="sep"></span>
+    <button data-c="addtext">Add text</button>
+    <button data-c="choose">${filled ? 'Replace image' : 'Add image'}</button>
     <button data-c="rotate" ${filled ? '' : 'disabled'}>Rotate</button>
-    <button data-c="remove" ${filled ? '' : 'disabled'}>Remove</button>
+    <button data-c="remove" ${filled ? '' : 'disabled'}>Remove image</button>
     <span class="sep"></span><button data-c="done">Done</button></div>`;
 }
 const ANCH = [[0,0],[50,0],[100,0],[0,50],[50,50],[100,50],[0,100],[50,100],[100,100]];
@@ -588,12 +815,43 @@ $('oAnchor').innerHTML = ANCH.map(([x,y], i) => `<button data-i="${i}" aria-labe
 if ('EyeDropper' in window) $('oScreenBtn').hidden = false;
 function positionOpts(){ $('opts').style.top = Math.max($('hdr').getBoundingClientRect().bottom, 0) + 12 + 'px'; }
 let picking = false, pickKey = '';
+$('oSwatches').innerHTML = SWATCHES.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Paint ${c}"></button>`).join('');
+$('oTFont').innerHTML = FONTS.map(([f, d]) => `<option value="${f}" style="font-family:'${f}'">${f} – ${d}</option>`).join('');
+if ('EyeDropper' in window) $('oPaintScreen').hidden = false;
+// Only rebuild a list when it changed, so a click on it isn't lost when the text box loses focus.
+function setHTML(el, html){ if (el._html !== html){ el._html = html; el.innerHTML = html; } }
 function renderOpts(){
-  const o = $('opts'), b = selBook(), s = b && b[sel.role];
-  if (!s){ o.hidden = true; picking = false; pickKey = ''; return; }
+  const o = $('opts'), b = selBook();
+  if (!b || b.outline){ o.hidden = true; picking = false; pickKey = ''; return; }
   o.hidden = false; positionOpts();
-  const role = sel.role, f = fitOf(role, s);
+  const role = sel.role, s = b[role], paint = b.paint[role], t = selText();
   $('oTitle').textContent = `${NAMES[role]}, book ${books.indexOf(b) + 1}`;
+  // paint
+  $('oSwatches').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === paint)));
+  $('oPaintColor').value = paint || '#ffffff';
+  $('oPaintNote').textContent = paint ? paint.toUpperCase() : 'No paint';
+  $('oPaintNone').disabled = !paint;
+  // text
+  const mine = b.texts.filter(x => x.role === role);
+  setHTML($('oTList'), mine.map(x => `<button class="mini" data-tid="${x.id}" aria-pressed="${x === t}">${(x.text.trim() || '(empty)').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</button>`).join(''));
+  $('oTEdit').hidden = !t;
+  if (t){
+    if (document.activeElement !== $('oTVal')) $('oTVal').value = t.text;
+    $('oTFont').value = t.font;
+    $('oTAuto').checked = t.auto;
+    if (document.activeElement !== $('oTSize')) $('oTSize').value = t.auto ? +(layoutText(t).size / REF * 72).toFixed(1) : t.pt;
+    $('oTColor').value = t.color;
+    $('oTBold').setAttribute('aria-pressed', String(t.bold));
+    $('oTItalic').setAttribute('aria-pressed', String(t.italic));
+    $('oTOutline').checked = t.outline; $('oTOColor').value = t.ocolor; $('oTOColor').disabled = !t.outline;
+    $('oTAlign').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === t.align)));
+    $('oTDir').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === t.dir)));
+    setHTML($('oTCopy'), ROLES.filter(r => r !== role).map(r => `<button class="mini" data-to="${r}">Copy to ${NAMES[r].toLowerCase()}</button>`).join(''));
+  }
+  // image
+  $('oImgSec').hidden = !s;
+  if (!s){ picking = false; pickKey = ''; return; }
+  const f = fitOf(role, s);
   $('oFit').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === f)));
   $('oFitNote').textContent = FIT_NOTES[f];
   $('oTrim').checked = s.trim;
@@ -609,7 +867,7 @@ function renderOpts(){
   $('oX').value = Math.min(100, Math.max(0, px_)); $('oXv').textContent = Math.round(px_) + '%';
   $('oY').value = Math.min(100, Math.max(0, py_)); $('oYv').textContent = Math.round(py_) + '%';
   $('oAnchor').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String(ANCH[i][0] === Math.round(px_) && ANCH[i][1] === Math.round(py_))));
-  $('oBg').value = bgOf(s); $('oBgNote').textContent = s.bg ? s.bg.toUpperCase() : 'Edge color';
+  $('oBg').value = bgOf(s, paint); $('oBgNote').textContent = s.bg ? s.bg.toUpperCase() : paint ? 'Paint color' : 'Edge color';
   const showPick = picking && usesBg(f);
   $('oPickWrap').hidden = !showPick;
   $('oPickBtn').setAttribute('aria-pressed', String(showPick));
@@ -633,7 +891,7 @@ function layout(){
   const rows = Math.max(1, Math.floor((11 - 2*S.margin + S.gap) / (S.height + S.gap)));
   return {W, cols, rows, per: cols*rows, ox: (8.5 - (cols*W + (cols-1)*S.gap)) / 2, oy: S.margin};
 }
-const printable = b => b.outline || ROLES.some(r => b[r]);
+const printable = b => b.outline || ROLES.some(r => b[r] || b.paint[r]) || b.texts.some(t => t.text.trim());
 function printCount(){
   const per = layout().per, n = books.reduce((a, b) => a + (printable(b) ? Math.max(1, b.copies | 0) : 0), 0);
   return {n, pages: n ? Math.ceil(n / per) : 0};
@@ -644,7 +902,7 @@ function renderStats(){
   const L = layout();
   const P = printCount();
   $('perPage').textContent = `${L.per} books fit on a letter page (${L.cols} across, ${L.rows} down). `
-    + (P.n ? `Ready to print: ${P.n} book${P.n === 1 ? '' : 's'} on ${P.pages} page${P.pages === 1 ? '' : 's'}.` : 'Add images or an outline book to print.')
+    + (P.n ? `Ready to print: ${P.n} book${P.n === 1 ? '' : 's'} on ${P.pages} page${P.pages === 1 ? '' : 's'}.` : 'Add paint, text, images or an outline book to print.')
     + ' Empty books are skipped.';
   if (!pdfBusy) $('savePdf').textContent = P.pages ? `Save PDF (${P.pages} page${P.pages === 1 ? '' : 's'})` : 'Save PDF';
 }
@@ -711,12 +969,16 @@ function renderBook(b){
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   if (b.outline){ drawOutline(x, S.dpi); return c; }
   ROLES.forEach((role, i) => {
-    const s = b[role]; if (!s) return;
-    const ex = e[i], ew = e[i+1] - e[i], r = rectFor(role, s, ew, c.height);
+    const s = b[role], paint = b.paint[role], ex = e[i], ew = e[i+1] - e[i];
     x.save(); x.beginPath(); x.rect(ex, 0, ew, c.height); x.clip();
-    if (usesBg(r.f)){ x.fillStyle = bgOf(s); x.fillRect(ex, 0, ew, c.height); }
-    x.drawImage(s.src, ex + r.x, r.y, r.w, r.h);
+    if (paint){ x.fillStyle = paint; x.fillRect(ex, 0, ew, c.height); }
+    if (s){
+      const r = rectFor(role, s, ew, c.height);
+      if (usesBg(r.f)){ x.fillStyle = bgOf(s, paint); x.fillRect(ex, 0, ew, c.height); }
+      x.drawImage(s.src, ex + r.x, r.y, r.w, r.h);
+    }
     x.restore();
+    drawTexts(x, b, role, ex, S.dpi);
   });
   if (S.fold){
     x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.setLineDash([3,3]);
@@ -811,11 +1073,13 @@ function bookFileName(b){
   return (stem && stem !== 'pasted-image' && stem !== 'image' ? stem : `book-${n}`) + '.png';
 }
 async function savePng(b){
-  if (!printable(b)) { toast('This book has no images yet.'); return; }
+  if (!printable(b)) { toast('This book is empty. Add paint, text or an image first.'); return; }
+  await Promise.all(b.texts.map(ensureFont));
   saveFile(bookFileName(b), await pngBlob(renderBook(b)));
 }
 async function copyBook(b){
-  if (!printable(b)) { toast('This book has no images yet.'); return; }
+  if (!printable(b)) { toast('This book is empty. Add paint, text or an image first.'); return; }
+  await Promise.all(b.texts.map(ensureFont));
   try {
     const blob = await pngBlob(renderBook(b));
     await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
@@ -825,7 +1089,8 @@ async function copyBook(b){
 let pdfBusy = false;
 async function savePdf(){
   const filled = books.filter(printable).flatMap(b => Array(Math.max(1, b.copies | 0)).fill(b));
-  if (!filled.length) { toast('Add an image or an outline book first.'); return; }
+  if (!filled.length) { toast('Add paint, text, an image or an outline book first.'); return; }
+  await Promise.all(books.flatMap(b => b.texts.map(ensureFont)));
   if (pdfBusy) return;
   pdfBusy = true; $('savePdf').disabled = true; $('savePdf').textContent = 'Building PDF…';
   try {
@@ -844,9 +1109,11 @@ async function savePdf(){
 /* ---------- interaction ---------- */
 function bookOf(el){ const be = el.closest('.book'); return be && books.find(b => b.id === +be.dataset.id); }
 function openPicker(target){ pickTarget = target; $('picker').value = ''; $('picker').click(); }
-function selectSlot(el){
+function selectSlot(el, e){
   endEdit();
-  sel = {id: bookOf(el).id, role: el.dataset.role};
+  const b = bookOf(el), role = el.dataset.role;
+  const hit = e && e.clientX != null ? hitText(b, role, ...slotFrac(el, e)) : null;
+  sel = hit ? {id: b.id, role, tid: hit.id} : {id: b.id, role};
   grid.querySelectorAll('.slot.sel').forEach(x => x.classList.remove('sel'));
   el.classList.add('sel'); updateOverlay(); renderCtx(); renderOpts();
 }
@@ -867,8 +1134,11 @@ grid.addEventListener('click', e => {
   const s = e.target.closest('.slot'); if (!s) return;
   e.stopPropagation();
   if (dragJustEnded) return;
-  selectSlot(s);
-  if (e.detail === 2) openPicker({...sel});
+  selectSlot(s, e);
+  if (e.detail === 2){
+    if (sel.tid){ $('oTVal').focus(); $('oTVal').select(); }
+    else openPicker({...sel});
+  }
 });
 grid.addEventListener('change', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
@@ -886,7 +1156,7 @@ grid.addEventListener('keydown', e => {
   const b = bookOf(s), already = sel && sel.id === b.id && sel.role === s.dataset.role;
   if (already) openPicker({...sel}); else selectSlot(s);
 });
-page.addEventListener('click', e => { if (!e.target.closest('.slot,[data-act],.xf') && sel){ sel = null; endEdit(); render(); } });
+page.addEventListener('click', e => { if (dragJustEnded) return; if (!e.target.closest('.slot,[data-act],.xf') && sel){ sel = null; endEdit(); render(); } });
 
 /* free transform: drag the image or its handles */
 let drag = null, dragJustEnded = false, rafPending = false;
@@ -894,22 +1164,42 @@ function scheduleRefresh(){ if (rafPending) return; rafPending = true; requestAn
 const snapTo = (v, targets, t) => { for (const g of targets) if (Math.abs(v - g) <= t) return g; return v; };
 grid.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
+  {
+    const h = e.target.closest('.h'), slotEl = e.target.closest('.slot');
+    let t = h ? selText() : null;
+    if (!h && slotEl){
+      const b = bookOf(slotEl), role = slotEl.dataset.role, hit = hitText(b, role, ...slotFrac(slotEl, e));
+      if (hit){
+        t = hit;
+        if (!sel || sel.tid !== hit.id){ endEdit(); sel = {id: b.id, role, tid: hit.id};
+          grid.querySelectorAll('.slot.sel').forEach(x => x.classList.remove('sel')); slotEl.classList.add('sel');
+          updateOverlay(); renderCtx(); renderOpts(); }
+      }
+    }
+    if (t){
+      e.preventDefault();
+      drag = {kind: 'text', mode: h ? h.dataset.h : 'move', t, role: t.role, sx: e.clientX, sy: e.clientY, started: false, pid: e.pointerId};
+      return;
+    }
+  }
+  if (sel && sel.tid) return;
   const s = selSlot(); if (!s) return;
   const h = e.target.closest('.h'), slotEl = e.target.closest('.slot');
   if (!h && !(slotEl && slotEl.classList.contains('sel'))) return;
   e.preventDefault();
-  drag = {mode: h ? h.dataset.h : 'move', s, role: sel.role, sx: e.clientX, sy: e.clientY, started: false};
-  grid.setPointerCapture(e.pointerId);
+  drag = {mode: h ? h.dataset.h : 'move', s, role: sel.role, sx: e.clientX, sy: e.clientY, started: false, pid: e.pointerId};
 });
 grid.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (drag.kind === 'text'){ moveText(e, dx, dy); return; }
   if (!drag.started){
     if (Math.abs(dx) + Math.abs(dy) < 3) return;
     pushHistory(); toCustom(drag.role, drag.s);
     const z = S.zoom; drag.dw = S[drag.role]*z; drag.dh = S.height*z;
     const f = drag.s.free; drag.r0 = {x:f.x*drag.dw, y:f.y*drag.dh, w:f.w*drag.dw, h:f.h*drag.dh};
     drag.started = true;
+    try { grid.setPointerCapture(drag.pid); } catch {}
   }
   const {r0, dw, dh, mode} = drag;
   let {x, y, w, h} = r0;
@@ -931,6 +1221,30 @@ grid.addEventListener('pointermove', e => {
   drag.s.free = {x: x/dw, y: y/dh, w: w/dw, h: h/dh};
   scheduleRefresh();
 });
+// Move or resize a text box; it stays inside its section.
+function moveText(e, dx, dy){
+  const z = S.zoom, dw = S[drag.role]*z, dh = S.height*z;
+  if (!drag.started){
+    if (Math.abs(dx) + Math.abs(dy) < 3) return;
+    pushHistory(); const t = drag.t; drag.r0 = {x: t.x*dw, y: t.y*dh, w: t.w*dw, h: t.h*dh}; drag.started = true;
+    try { grid.setPointerCapture(drag.pid); } catch {}
+  }
+  const {r0, mode} = drag, mw = Math.max(6, dw*.06), mh = Math.max(6, dh*.04);
+  let {x, y, w, h} = r0;
+  if (mode === 'move'){
+    x = Math.min(Math.max(0, snapTo(x + dx, [0, dw - w, (dw - w)/2], 5)), Math.max(0, dw - w));
+    y = Math.min(Math.max(0, snapTo(y + dy, [0, dh - h, (dh - h)/2], 5)), Math.max(0, dh - h));
+  } else {
+    let x2 = x + w, y2 = y + h;
+    if (mode.includes('e')) x2 = Math.min(dw, Math.max(x + mw, x2 + dx));
+    if (mode.includes('w')) x = Math.max(0, Math.min(x2 - mw, x + dx));
+    if (mode.includes('s')) y2 = Math.min(dh, Math.max(y + mh, y2 + dy));
+    if (mode.includes('n')) y = Math.max(0, Math.min(y2 - mh, y + dy));
+    w = x2 - x; h = y2 - y;
+  }
+  Object.assign(drag.t, {x: x/dw, y: y/dh, w: w/dw, h: h/dh});
+  scheduleRefresh();
+}
 function endDrag(e){
   if (!drag) return;
   if (drag.started){ dragJustEnded = true; setTimeout(() => dragJustEnded = false, 0); }
@@ -952,10 +1266,86 @@ $('ctx').addEventListener('click', async e => {
   const c = e.target.closest('[data-c]'); if (!c || !sel) return;
   const b = selBook(); if (!b) return;
   const cmd = c.dataset.c, s = b[sel.role];
+  if (cmd === 'addtext'){ pushHistory(); const t = addText(b, sel.role); sel = {id: b.id, role: sel.role, tid: t.id}; render(); $('oTVal').focus(); $('oTVal').select(); return; }
+  if (cmd === 'deltext'){ const t = selText(); if (t){ pushHistory(); b.texts = b.texts.filter(x => x !== t); sel = {id: b.id, role: sel.role}; render(); } return; }
   if (cmd === 'choose') openPicker({...sel});
   if (cmd === 'rotate' && s){ pushHistory(); const n = cl(s); n.rot = (n.rot + 90) % 360; await buildSrc(n); b[sel.role] = n; render(); }
   if (cmd === 'remove' && s){ pushHistory(); clearSlot(b, sel.role); render(); }
   if (cmd === 'done'){ sel = null; endEdit(); render(); }
+});
+
+/* paint */
+function setPaint(c, all){
+  const b = selBook(); if (!b) return;
+  for (const r of all ? ROLES : [sel.role]){
+    const old = b.paint[r]; b.paint[r] = c;
+    // text that was readable on the old color follows the new one
+    for (const t of b.texts) if (t.role === r && !t.outline && t.color === inkFor(old || '#ffffff')) t.color = inkFor(c || '#ffffff');
+  }
+  if (all) render(); else { refreshSelectedSlot(); renderOpts(); renderStats(); }
+}
+$('oSwatches').addEventListener('click', e => { const x = e.target.closest('[data-c]'); if (!x) return; pushHistory(); setPaint(x.dataset.c); });
+$('oPaintColor').addEventListener('input', e => { beginEdit(); setPaint(e.target.value); });
+$('oPaintColor').addEventListener('change', endEdit);
+$('oPaintNone').addEventListener('click', () => { pushHistory(); setPaint(null); });
+$('oPaintAll').addEventListener('click', () => {
+  const b = selBook(); if (!b) return;
+  const c = b.paint[sel.role] || $('oPaintColor').value; pushHistory(); setPaint(c, true); toast('Painted the whole book.');
+});
+$('oPaintScreen').addEventListener('click', async () => {
+  try { const r = await new EyeDropper().open(); pushHistory(); setPaint(r.sRGBHex); }
+  catch (err){ if (!err || err.name !== 'AbortError') toast('Screen picking isn’t available here.'); }
+});
+
+/* text */
+function tChange(fn, live){
+  const t = selText(); if (!t) return;
+  if (live) beginEdit(); else { endEdit(); pushHistory(); }
+  fn(t); refreshSelectedSlot(); renderOpts(); renderCtx();
+}
+$('oAddText').addEventListener('click', () => {
+  const b = selBook(); if (!b) return;
+  pushHistory(); const t = addText(b, sel.role); sel = {id: b.id, role: sel.role, tid: t.id}; render(); $('oTVal').focus(); $('oTVal').select();
+});
+$('oTList').addEventListener('click', e => {
+  const x = e.target.closest('[data-tid]'); if (!x) return;
+  endEdit(); sel = {id: sel.id, role: sel.role, tid: x.dataset.tid}; updateOverlay(); renderCtx(); renderOpts();
+});
+$('oTVal').addEventListener('input', e => tChange(t => t.text = e.target.value, true));
+$('oTVal').addEventListener('change', () => { endEdit(); renderOpts(); });
+$('oTFont').addEventListener('change', e => tChange(t => { t.font = lastFont = e.target.value; ensureFont(t).then(() => { layoutCache.clear(); refreshSelectedSlot(); renderOpts(); }); }));
+$('oTAuto').addEventListener('change', e => tChange(t => { if (!e.target.checked) t.pt = +(layoutText(t).size / REF * 72).toFixed(1); t.auto = e.target.checked; }));
+$('oTSize').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) tChange(t => { t.auto = false; t.pt = v; }, true); });
+$('oTSize').addEventListener('change', () => { endEdit(); renderOpts(); });
+$('oTColor').addEventListener('input', e => tChange(t => t.color = e.target.value, true));
+$('oTColor').addEventListener('change', endEdit);
+$('oTOColor').addEventListener('input', e => tChange(t => t.ocolor = e.target.value, true));
+$('oTOColor').addEventListener('change', endEdit);
+$('oTOutline').addEventListener('change', e => tChange(t => t.outline = e.target.checked));
+$('oTBold').addEventListener('click', () => tChange(t => { t.bold = !t.bold; ensureFont(t).then(() => { layoutCache.clear(); refreshSelectedSlot(); }); }));
+$('oTItalic').addEventListener('click', () => tChange(t => { t.italic = !t.italic; ensureFont(t).then(() => { layoutCache.clear(); refreshSelectedSlot(); }); }));
+$('oTAlign').addEventListener('click', e => { const x = e.target.closest('[data-v]'); if (x) tChange(t => t.align = x.dataset.v); });
+$('oTDir').addEventListener('click', e => {
+  const x = e.target.closest('[data-v]'); if (!x) return;
+  tChange(t => {
+    const d = +x.dataset.v; if (d === t.dir) return;
+    // turning between across and up/down swaps the box's shape, keeping its center
+    if ((d === 0) !== (t.dir === 0)){
+      const W = S[t.role], H = S.height, cx = t.x + t.w/2, cy = t.y + t.h/2;
+      let w = Math.min(1, t.h * H / W), h = Math.min(1, t.w * W / H);
+      t.w = w; t.h = h; t.x = Math.min(Math.max(0, cx - w/2), 1 - w); t.y = Math.min(Math.max(0, cy - h/2), 1 - h);
+    }
+    t.dir = d;
+  });
+});
+$('oTCenter').addEventListener('click', () => tChange(t => { t.x = (1 - t.w)/2; t.y = (1 - t.h)/2; }));
+$('oTDel').addEventListener('click', () => {
+  const b = selBook(), t = selText(); if (!t) return;
+  pushHistory(); b.texts = b.texts.filter(x => x !== t); sel = {id: b.id, role: sel.role}; render();
+});
+$('oTCopy').addEventListener('click', e => {
+  const x = e.target.closest('[data-to]'), b = selBook(), t = selText(); if (!x || !t) return;
+  pushHistory(); addText(b, x.dataset.to, t); render(); toast(`Copied to the ${NAMES[x.dataset.to].toLowerCase()}.`);
 });
 
 /* section options */
@@ -1048,6 +1438,23 @@ document.addEventListener('keydown', async e => {
   if (e.key === 'Escape' && picking){ picking = false; renderOpts(); return; }
   if (!sel) return;
   const b = selBook(); if (!b) return;
+  const tt = selText();
+  if (tt){
+    if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); pushHistory(); b.texts = b.texts.filter(x => x !== tt); sel = {id: b.id, role: sel.role}; render(); }
+    else if (e.key.startsWith('Arrow') && !mod){
+      e.preventDefault();
+      const now = Date.now(); if (now - lastNudge > 800) pushHistory(); lastNudge = now;
+      const step = e.shiftKey ? 10 : 1, fx = step / slotWidth(sel.role), fy = step / (S.height * S.zoom);
+      if (e.key === 'ArrowLeft') tt.x = Math.max(0, tt.x - fx);
+      if (e.key === 'ArrowRight') tt.x = Math.min(1 - tt.w, tt.x + fx);
+      if (e.key === 'ArrowUp') tt.y = Math.max(0, tt.y - fy);
+      if (e.key === 'ArrowDown') tt.y = Math.min(1 - tt.h, tt.y + fy);
+      refreshSelectedSlot();
+    }
+    else if (e.key === 'Escape'){ sel = {id: b.id, role: sel.role}; updateOverlay(); renderCtx(); renderOpts(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); $('oTVal').focus(); }
+    return;
+  }
   const s = b[sel.role];
   if ((e.key === 'Delete' || e.key === 'Backspace') && s){ e.preventDefault(); pushHistory(); clearSlot(b, sel.role); render(); }
   else if ((e.key === 'r' || e.key === 'R') && !mod && s){ pushHistory(); const n = cl(s); n.rot = (n.rot + 90) % 360; await buildSrc(n); b[sel.role] = n; render(); }

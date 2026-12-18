@@ -20,7 +20,7 @@ Nothing to install and no account needed. It runs entirely in your browser.
    - Click a section and paste an image (Ctrl+V). The next empty section is selected automatically, so you can paste back, spine and front in a row.
    - Or drag image files onto a section, or onto the page to fill empty spots in order.
    - Files with "front", "back" or "spine" in the name go to the right spot on their own.
-3. **Adjust the fit** by clicking any section:
+3. **Adjust the fit** of an image by clicking its section:
    - **Stretch** fills the section edge to edge.
    - **Fill** fills the section without squishing and trims the overflow.
    - **Fit** shows the whole image and fills leftover space with a background color.
@@ -29,6 +29,17 @@ Nothing to install and no account needed. It runs entirely in your browser.
    - Use the eyedropper to pick a background color from the image.
 4. **Set copies** under each book if you want more than one.
 5. **Click Save PDF.** The button shows how many pages it will print.
+
+### Paint and text
+
+Click any section (back, spine or front) to open its options:
+
+- **Paint** fills the section with a solid color. Pick a swatch or any color, or use **Paint whole book** to color all three sections at once. Each section can have its own color.
+- **Add text** puts a text box on the section, sized to fit automatically. Type in the box, then choose the font, size (or keep **Auto fit**), color, bold, italic, outline, alignment, and direction (across, or down/up for spines).
+- Drag a text box to move it, or drag its handles to resize it. Arrow keys nudge it.
+- **Copy to spine** (or front or back) copies a title to another section, turned the right way.
+
+Paint, text and images work together: text sits on top of an image or a painted section.
 
 ### Draw-your-own books
 
